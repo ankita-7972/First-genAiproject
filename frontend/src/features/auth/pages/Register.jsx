@@ -15,8 +15,10 @@ const Register =()=>{
 
     const handleSubmit = async (e) =>{
          e.preventDefault()
-         await handleRegister({username, email, password});
-         navigate("/")
+         const ok = await handleRegister({username, email, password});
+         if (ok) {
+            navigate("/")
+         }
     }
 
     if(loading){

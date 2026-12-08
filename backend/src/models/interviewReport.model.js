@@ -39,15 +39,15 @@ const mongoose = require("mongoose")
 const technicalQuestionSchema = new mongoose.Schema({
     question:{
         type:String,
-        reqiured:[true,"technical question is required"]
+        required:[true,"technical question is required"]
     },
-    intension:{
+    intention:{
         type:String,
-        reqiured:[true,"Intension is reqiured"]
+        required:[true,"Intention is required"]
     },
     answer:{
         type:String,
-        reqiured:[true,"Answer is reqiured"]
+        required:[true,"Answer is required"]
     }
 
 },{
@@ -55,18 +55,18 @@ const technicalQuestionSchema = new mongoose.Schema({
 })
 
 
-const behavirolQuestionSchema = new mongoose.Schema({
+const behavioralQuestionSchema  = new mongoose.Schema({
     question:{
         type:String,
-        reqiured:[true,"technical question is required"]
+        required:[true,"technical question is required"]
     },
-    intension:{
+    intention:{
         type:String,
-        reqiured:[true,"Intension is reqiured"]
+        required:[true,"Intention is required"]
     },
     answer:{
         type:String,
-        reqiured:[true,"Answer is reqiured"]
+        required:[true,"Answer is required"]
     }
 
 },{
@@ -76,36 +76,36 @@ const behavirolQuestionSchema = new mongoose.Schema({
 const skillGapSchema = new mongoose.Schema({
     skill:{
         type:String,
-        reqiured:[true,"Skill is required"]
+        required:[true,"Skill is required"]
     },
-    saverity:{
+    severity :{
         type:String,
         enum:["low","medium","high"],
-        reqiured:[true,"saverity is reqiured"]
+        required:[true,"severity is required"]
 
     }
 },{
     _id:false
 })
 
-const praperationPlanSchema = new mongoose.Schema({
+const preparationPlanSchema = new mongoose.Schema({
     day:{
         type:Number,
-        reqiured:[true,"day is reqiured"]
+        required:[true,"day is required"]
     },
     focus:{
         type:String,
-        reqiured:[true,"focus is reqiured"]
+        required:[true,"focus is required"]
     },
-    task:[{
+    tasks:[{
         type:String,
-        reqiured:[true,"task is reqiured"]
+        required:[true,"task is required"]
     }]
 })
 const interviewReportSchema = new mongoose.Schema({
     jobDescription:{
         type:String,
-        reqiured: [true,"Job description is required"]
+        required: [true,"Job description is required"]
     },
     resume:{
         type :String
@@ -118,15 +118,20 @@ const interviewReportSchema = new mongoose.Schema({
         min:0,
         max:100
     },
+
+     
      technicalQuestions: [technicalQuestionSchema],
-     behavioralQuestions: [behavirolQuestionSchema],
+     behavioralQuestions: [behavioralQuestionSchema],
      skillGaps: [skillGapSchema],
-     preparationPlan: [praperationPlanSchema],
-
-
+     preparationPlan: [preparationPlanSchema],
+      
     user:{
         type :mongoose.Schema.Types.ObjectId,
         ref :"users"
+    },
+    title:{
+        type: String,
+        required : [true,"Job title is required."]
     }
 },{
     timestamps:true

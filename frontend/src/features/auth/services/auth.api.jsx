@@ -33,10 +33,13 @@ export async function login({ email, password }) {
         return response.data
 
     } catch (err) {
-        console.log(err)
-    }
 
+        console.error("Login API Error:", err.response?.data || err.message);
+        throw err;
+    }
 }
+
+
 
 
 export async function logout(){
@@ -62,7 +65,11 @@ export async function getMe(){
         return response.data
 
     }catch(err){
+        if (err?.response?.status === 401) {
+            return null
+        }
         console.log(err)
+        return null
     }
 
     

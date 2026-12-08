@@ -20,7 +20,14 @@ const interviewRouter = require("./routes/interview.routes")
 app.use("/api/auth",authRouter)
 app.use("/api/interview",interviewRouter)
 
-
-
+app.use((err, req, res, next) => {
+    console.error("Unhandled error:", err)
+    if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(400).json({ message: "Resume file size must be 5MB or less." })
+    }
+    res.status(err.status || 500).json({
+        message: err.message || "Internal server error"
+    })
+})
 
 module.exports = app
