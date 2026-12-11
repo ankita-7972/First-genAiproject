@@ -28,9 +28,24 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 3rem 1.5rem;
+    justify-content: flex-start;
+    padding: 2rem 1.5rem 3rem;
     gap: 2rem;
+}
+
+.home-topbar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.home-loading {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 // ── Page Header ──────────────────────────────────────────────────────────────
@@ -218,7 +233,8 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
     cursor: pointer;
     transition: border-color 0.2s, background-color 0.2s;
 
-    &:hover {
+    &:hover,
+    &--dragging {
         border-color: $accent;
         background-color: rgba($accent, 0.05);
     }
@@ -240,6 +256,139 @@ $font-stack:     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Robot
         color: $text-muted;
         margin: 0;
     }
+}
+
+.resume-file-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background-color: $bg-panel;
+    border: 1px solid $border-color;
+    border-radius: 0.5rem;
+
+    &__info {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    &__badge {
+        flex-shrink: 0;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.2rem 0.45rem;
+        border-radius: 0.3rem;
+        background-color: rgba($accent, 0.15);
+        color: $accent;
+        border: 1px solid rgba($accent, 0.3);
+    }
+
+    &__meta {
+        min-width: 0;
+    }
+
+    &__name {
+        margin: 0;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: $text-primary;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__size {
+        margin: 0;
+        font-size: 0.72rem;
+        color: $text-muted;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-shrink: 0;
+    }
+
+    &__btn {
+        border: 1px solid $border-color;
+        background-color: $bg-input;
+        color: $text-primary;
+        font-family: $font-stack;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 0.3rem 0.6rem;
+        border-radius: 0.35rem;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+
+        &--view:hover {
+            border-color: $accent;
+            color: $accent;
+        }
+
+        &--remove:hover {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+        }
+    }
+}
+
+.resume-preview-panel {
+    border: 1px solid $border-color;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: $bg-panel;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid $border-color;
+        font-size: 0.76rem;
+        color: $text-muted;
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        a {
+            flex-shrink: 0;
+            color: $accent-alt;
+            text-decoration: none;
+            font-weight: 600;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    &__frame {
+        width: 100%;
+        height: 280px;
+        border: none;
+        background-color: #fff;
+        display: block;
+    }
+}
+
+.error-banner {
+    margin: 0 1.5rem 0.5rem;
+    padding: 0.7rem 1rem;
+    border-radius: 0.5rem;
+    background-color: rgba(#ff4d4d, 0.12);
+    border: 1px solid rgba(#ff4d4d, 0.35);
+    color: #ff8080;
+    font-size: 0.84rem;
+    line-height: 1.45;
 }
 
 // ── OR Divider ────────────────────────────────────────────────────────────────

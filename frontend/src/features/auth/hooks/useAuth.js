@@ -5,59 +5,52 @@ import { login, register, logout } from "../services/auth.api";
 export const useAuth = ()=>{
     const context = useContext(AuthContext) 
 
-    const {user,setUser,loading,setLoading}= context
+    const { user, setUser, loading } = context
 
 
     const handleLogin = async ({ email, password }) => {
-        setLoading(true)
         try {
             const data = await login({ email, password })
             if (data?.user) {
                 setUser(data.user)
-                return true
+                return { ok: true, user: data.user }
             }
-            return false
+            return { ok: false, message: "Login failed. Please try again." }
         } catch (error) {
-            console.log(error)
-            return false
-        } finally {
-            setLoading(false)
+            const message = error?.response?.data?.message || "Invalid email or password."
+            const errors = error?.response?.data?.errors || {}
+            return { ok: false, message, errors }
         }
     }
 
 
 
     const handleRegister = async ({username, email, password})=>{
-        setLoading(true)
-
         try{
             const data = await register({username, email, password})
             if (data?.user) {
                 setUser(data.user)
-                return true
+                return { ok: true, user: data.user }
             }
-            return false
+            return { ok: false, message: "Registration failed. Please try again." }
         }catch(error){
-            console.log(error)
-            return false
-        }finally{
-            setLoading(false)
+            const message = error?.response?.data?.message || "Registration failed. Please try again."
+            const errors = error?.response?.data?.errors || {}
+            return { ok: false, message, errors }
         }
     }
 
 
     const handleLogout = async ()=>{
-        setLoading(true)
         try{
             await logout()
-            setUser(null)
         }catch(error){
             console.log(error)
         }finally{
-            setLoading(false)
+            localStorage.removeItem("token")
+            sessionStorage.removeItem("token")
+            setUser(null)
         }
-        
-        
     }
 
     return {user, loading, handleLogin, handleRegister, handleLogout}

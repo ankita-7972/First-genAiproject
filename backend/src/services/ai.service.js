@@ -31,7 +31,11 @@ const interviewReportSchema = z.object({
 })
 
 async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
-
+    if (!process.env.GOOGLE_GENAI_API_KEY) {
+        const err = new Error("GOOGLE_GENAI_API_KEY is not configured in backend/.env.")
+        err.status = 502
+        throw err
+    }
 
     const prompt = `Generate an interview report for a candidate with the following details:
 
@@ -49,6 +53,10 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
             responseJsonSchema: z.toJSONSchema(interviewReportSchema),
         }
     })
+
+    if (!response?.text) {
+        throw new Error("Empty response received from AI model.")
+    }
 
     return JSON.parse(response.text)
 }
@@ -164,6 +172,12 @@ function renderResumePdfBuffer(data) {
 }
 
 async function generateResumePdf({ resume, selfDescription, jobDescription }) {
+    if (!process.env.GOOGLE_GENAI_API_KEY) {
+        const err = new Error("GOOGLE_GENAI_API_KEY is not configured in backend/.env.")
+        err.status = 502
+        throw err
+    }
+
     const prompt = `Create a tailored, ATS-friendly resume JSON based strictly on the candidate's real background and aligned with the target job description. Do not invent fake companies, degrees, or skills not supported by the candidate's details.
 
 Resume: ${resume}
@@ -178,6 +192,10 @@ Job Description: ${jobDescription}`
             responseJsonSchema: z.toJSONSchema(resumePdfSchema),
         }
     })
+
+    if (!response?.text) {
+        throw new Error("Empty response received from AI model.")
+    }
 
     const resumeData = JSON.parse(response.text)
     return renderResumePdfBuffer(resumeData)

@@ -1,0 +1,47 @@
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    background-color: #161b22;
+    border: 1px solid #2a3348;
+    border-radius: 0.5rem;
+    color: #e6edf3;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+
+    &__icon {
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    &:hover {
+        background-color: #1c2230;
+        border-color: #ff2d78;
+        color: #ffffff;
+
+        .back-button__icon {
+            transform: translateX(-2px);
+        }
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #ff2d78;
+        outline-offset: 2px;
+    }
+}
+
+@media (max-width: 640px) {
+    .back-button {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.825rem;
+    }
+}

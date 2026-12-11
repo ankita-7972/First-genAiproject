@@ -8,9 +8,16 @@
     transition: all 0.3s ease-in-out;
 
 
-    &.primery-button{
+    &.primery-button,
+    &.primary-button{
         background-color: rgb(244, 27, 96);
         color: white;
+    }
+
+    &:disabled{
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
     }
 
     &:active{

@@ -26,9 +26,35 @@ $severity-low: #3fb950;
     color: $text-primary;
     font-family: $font-stack;
     display: flex;
+    flex-direction: column;
     align-items: stretch;
+    gap: 1rem;
     padding: 1.5rem;
     box-sizing: border-box;
+}
+
+.interview-topbar {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.interview-loading {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 640px) {
+    .interview-page {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
 }
 
 // ── 3-Column Layout ───────────────────────────────────────────────────────────
@@ -476,4 +502,52 @@ $severity-low: #3fb950;
         background-color: rgba($severity-low, 0.1);
         border-color: rgba($severity-low, 0.25);
     }
+}
+
+.resume-text-view {
+    margin: 0;
+    padding: 1.15rem 1.25rem;
+    background-color: $bg-panel;
+    border: 1px solid $border-color;
+    border-radius: 0.6rem;
+    color: $text-primary;
+    font-family: $font-stack;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.resume-empty {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    background-color: $bg-panel;
+    border: 1px solid $border-color;
+    border-radius: 0.6rem;
+    color: $text-muted;
+    font-size: 0.875rem;
+}
+
+.interview-nav__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    .button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+.download-error {
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.45rem;
+    background-color: rgba($severity-high, 0.12);
+    border: 1px solid rgba($severity-high, 0.35);
+    color: #ff8080;
+    font-size: 0.75rem;
+    line-height: 1.4;
 }

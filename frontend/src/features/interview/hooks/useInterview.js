@@ -1,11 +1,13 @@
 import { generateInterviewReport, getInterviewReportById, getAllInterviewReports, generateResumePdf } from "../services/interview.api";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { InterviewContext } from "../interview.context";
 
 export const useInterview = () => {
     const context = useContext(InterviewContext)
     const { interviewId } = useParams()
+    const [error, setError] = useState("")
+    const [downloadingResume, setDownloadingResume] = useState(false)
 
     if(!context){
         throw new Error("useInterview must be used within an InterviewProvider")
@@ -15,6 +17,7 @@ export const useInterview = () => {
 
     const generateReport = async ({ jobDescription, selfDescription, resumeFile}) =>{
         setLoading(true)
+        setError("")
         let response = null
 
         try{
@@ -22,9 +25,10 @@ export const useInterview = () => {
             if (response?.interviewReport) {
                 setReport(response.interviewReport)
             }
-        }catch(error){
-            console.log(error)
-
+        }catch(err){
+            console.log(err)
+            const msg = err?.response?.data?.message || err?.message || "Failed to generate interview report."
+            setError(msg)
         }finally{
             setLoading(false)
         }
@@ -67,21 +71,33 @@ export const useInterview = () => {
     }
 
     const getResumePdf = async (interviewReportId) => {
-        setLoading(true)
-        let response = null
+        setDownloadingResume(true)
+        setError("")
         try {
-            response = await generateResumePdf({ interviewReportId })
+            const response = await generateResumePdf({ interviewReportId })
             const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
             const link = document.createElement("a")
             link.href = url
             link.setAttribute("download", `resume_${interviewReportId}.pdf`)
             document.body.appendChild(link)
             link.click()
+            link.remove()
+            window.URL.revokeObjectURL(url)
         }
-        catch (error) {
-            console.log(error)
+        catch (err) {
+            console.log(err)
+            let msg = err?.response?.data?.message || err?.message || "Failed to download resume."
+            if (err?.response?.data instanceof Blob) {
+                try {
+                    const parsed = JSON.parse(await err.response.data.text())
+                    if (parsed?.message) msg = parsed.message
+                } catch {
+                    // ignore non-JSON blob error
+                }
+            }
+            setError(msg)
         } finally {
-            setLoading(false)
+            setDownloadingResume(false)
         }
     }
 
@@ -93,7 +109,7 @@ export const useInterview = () => {
         }
     }, [ interviewId ])
 
-    return { loading, report, reports, generateReport, getReportById, getReports, getResumePdf }
+    return { loading, downloadingResume, error, setError, report, reports, generateReport, getReportById, getReports, getResumePdf }
 
 
 

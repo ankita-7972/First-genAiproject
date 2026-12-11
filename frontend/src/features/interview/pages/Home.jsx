@@ -1,37 +1,140 @@
-import React from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import "../style/home.scss"
-import { useRef,useState } from 'react';
 import { useInterview } from '../hooks/useInterview';
 import { useNavigate } from 'react-router';
+import LogoutButton from '../../../components/LogoutButton.jsx';
+
+const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
+
+function formatFileSize(bytes) {
+    if (!bytes && bytes !== 0) return ''
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
 
 const Home = () => {
 
-    const {loading, reports, generateReport} = useInterview()
+    const { loading, error, setError, reports, generateReport } = useInterview()
     const navigate = useNavigate()
-    const [jobDescription, setJobDescription]= useState("")
-    const [selfDescription, setSelfDescription] = useState("")
+    const [ jobDescription, setJobDescription ] = useState("")
+    const [ selfDescription, setSelfDescription ] = useState("")
+    const [ resumeFile, setResumeFile ] = useState(null)
+    const [ showPreview, setShowPreview ] = useState(false)
+    const [ isDragging, setIsDragging ] = useState(false)
+    const [ localError, setLocalError ] = useState("")
     const resumeInputRef = useRef()
 
-    const handleGenerateReport = async ()=>{
-        const resumeFile = resumeInputRef.current?.files?.[0]
-        const data = await generateReport({jobDescription, selfDescription, resumeFile})
+    const resumePreviewUrl = useMemo(() => {
+        if (!resumeFile) return ""
+        const isPdf = resumeFile.type === "application/pdf" || resumeFile.name.toLowerCase().endsWith(".pdf")
+        return isPdf ? URL.createObjectURL(resumeFile) : ""
+    }, [ resumeFile ])
+
+    useEffect(() => {
+        return () => {
+            if (resumePreviewUrl) {
+                URL.revokeObjectURL(resumePreviewUrl)
+            }
+        }
+    }, [ resumePreviewUrl ])
+
+    const selectResumeFile = (file) => {
+        if (!file) return
+        setLocalError("")
+        setError("")
+
+        const lowerName = file.name.toLowerCase()
+        if (!lowerName.endsWith(".pdf") && !lowerName.endsWith(".docx")) {
+            setLocalError("Please upload a PDF or DOCX resume file.")
+            return
+        }
+
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+            setLocalError("Resume file size must be 5MB or less.")
+            return
+        }
+
+        if (!lowerName.endsWith(".pdf")) {
+            setShowPreview(false)
+        }
+
+        setResumeFile(file)
+    }
+
+    const handleFileInputChange = (e) => {
+        const file = e.target.files?.[0]
+        selectResumeFile(file)
+    }
+
+    const handleRemoveResume = () => {
+        setResumeFile(null)
+        setShowPreview(false)
+        setLocalError("")
+        if (resumeInputRef.current) {
+            resumeInputRef.current.value = ""
+        }
+    }
+
+    const handleDragOver = (e) => {
+        e.preventDefault()
+        setIsDragging(true)
+    }
+
+    const handleDragLeave = (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+    }
+
+    const handleDrop = (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+        const file = e.dataTransfer.files?.[0]
+        selectResumeFile(file)
+    }
+
+    const handleGenerateReport = async () => {
+        setLocalError("")
+        setError("")
+
+        if (!jobDescription.trim()) {
+            setLocalError("Please enter the target job description.")
+            return
+        }
+
+        if (!resumeFile && !selfDescription.trim()) {
+            setLocalError("Please upload a resume file or enter a quick self-description.")
+            return
+        }
+
+        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
         if (data?._id) {
             navigate(`/interview/${data._id}`)
         }
     }
 
-    if(loading){
-        return(
-            <main className='loading-screen'>
-                <h1>Loading your interview plan....</h1>
+    const activeError = localError || error
+    const fileExtension = resumeFile?.name?.split('.').pop()?.toUpperCase() || 'FILE'
 
-            </main>
+    if (loading) {
+        return (
+            <div className='home-page'>
+                <div className='home-topbar'>
+                    <LogoutButton />
+                </div>
+                <main className='loading-screen home-loading'>
+                    <h1>Loading your interview plan....</h1>
+                </main>
+            </div>
         )
-
     }
 
-  return (
-     <div className='home-page'>
+    return (
+        <div className='home-page'>
+
+            <div className='home-topbar'>
+                <LogoutButton />
+            </div>
 
             {/* Page Header */}
             <header className='page-header'>
@@ -53,6 +156,7 @@ const Home = () => {
                             <span className='badge badge--required'>Required</span>
                         </div>
                         <textarea
+                            value={jobDescription}
                             onChange={(e) => { setJobDescription(e.target.value) }}
                             className='panel__textarea'
                             placeholder={`Paste the full job description here...\ne.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'`}
@@ -79,14 +183,75 @@ const Home = () => {
                                 Upload Resume
                                 <span className='badge badge--best'>Best Results</span>
                             </label>
-                            <label className='dropzone' htmlFor='resume'>
+                            <label
+                                className={`dropzone ${isDragging ? 'dropzone--dragging' : ''}`}
+                                htmlFor='resume'
+                                onDragOver={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                            >
                                 <span className='dropzone__icon'>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
                                 </span>
-                                <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
+                                <p className='dropzone__title'>
+                                    {resumeFile ? 'Resume added — click or drop to replace' : 'Click to upload or drag & drop'}
+                                </p>
                                 <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
-                                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='.pdf,.docx' />
+                                <input
+                                    ref={resumeInputRef}
+                                    onChange={handleFileInputChange}
+                                    hidden
+                                    type='file'
+                                    id='resume'
+                                    name='resume'
+                                    accept='.pdf,.docx'
+                                />
                             </label>
+
+                            {resumeFile && (
+                                <div className='resume-file-card'>
+                                    <div className='resume-file-card__info'>
+                                        <span className='resume-file-card__badge'>{fileExtension}</span>
+                                        <div className='resume-file-card__meta'>
+                                            <p className='resume-file-card__name' title={resumeFile.name}>{resumeFile.name}</p>
+                                            <p className='resume-file-card__size'>{formatFileSize(resumeFile.size)}</p>
+                                        </div>
+                                    </div>
+                                    <div className='resume-file-card__actions'>
+                                        {resumePreviewUrl && (
+                                            <button
+                                                type='button'
+                                                className='resume-file-card__btn resume-file-card__btn--view'
+                                                onClick={() => setShowPreview(prev => !prev)}
+                                            >
+                                                {showPreview ? 'Hide' : 'View'}
+                                            </button>
+                                        )}
+                                        <button
+                                            type='button'
+                                            className='resume-file-card__btn resume-file-card__btn--remove'
+                                            onClick={handleRemoveResume}
+                                            aria-label='Remove uploaded resume'
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {showPreview && resumePreviewUrl && (
+                                <div className='resume-preview-panel'>
+                                    <div className='resume-preview-panel__header'>
+                                        <span>Resume Preview: {resumeFile.name}</span>
+                                        <a href={resumePreviewUrl} target='_blank' rel='noreferrer'>Open in new tab</a>
+                                    </div>
+                                    <iframe
+                                        src={resumePreviewUrl}
+                                        title='Uploaded Resume Preview'
+                                        className='resume-preview-panel__frame'
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         {/* OR Divider */}
@@ -96,6 +261,7 @@ const Home = () => {
                         <div className='self-description'>
                             <label className='section-label' htmlFor='selfDescription'>Quick Self-Description</label>
                             <textarea
+                                value={selfDescription}
                                 onChange={(e) => { setSelfDescription(e.target.value) }}
                                 id='selfDescription'
                                 name='selfDescription'
@@ -114,10 +280,17 @@ const Home = () => {
                     </div>
                 </div>
 
+                {activeError && (
+                    <div className='error-banner' role='alert'>
+                        {activeError}
+                    </div>
+                )}
+
                 {/* Card Footer */}
                 <div className='interview-card__footer'>
                     <span className='footer-info'>AI-Powered Strategy Generation &bull; Approx 30s</span>
                     <button
+                        type='button'
                         onClick={handleGenerateReport}
                         className='generate-btn'>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" /></svg>
@@ -149,7 +322,7 @@ const Home = () => {
                 <a href='#'>Help Center</a>
             </footer>
         </div>
-  )
+    )
 }
 
 export default Home

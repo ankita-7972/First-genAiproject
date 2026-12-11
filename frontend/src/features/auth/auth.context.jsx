@@ -12,15 +12,22 @@ export const AuthProvider = ({children}) =>{
         const getAndSetUser = async () => {
             try {
                 const data = await getMe()
-                if (data?.user) {
-                    setUser(data.user)
-                }
+                setUser(data?.user || null)
             } finally {
                 setLoading(false)
             }
         }
 
         getAndSetUser()
+
+        const handlePageShow = (event) => {
+            if (event.persisted) {
+                getAndSetUser()
+            }
+        }
+
+        window.addEventListener("pageshow", handlePageShow)
+        return () => window.removeEventListener("pageshow", handlePageShow)
     }, [])
 
     return <AuthContext.Provider value={{user,setUser,loading,setLoading}}>
